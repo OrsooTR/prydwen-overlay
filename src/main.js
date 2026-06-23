@@ -11,6 +11,7 @@ const {
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { autoUpdater } = require('electron-updater');
 
 const { BASE_URL, GAMES: DEFAULT_GAMES } = require('./games');
 const { GameDetector } = require('./detector');
@@ -197,6 +198,11 @@ function updateTrayMenu() {
       label: 'Modifica configurazione giochi…',
       click: () => shell.openPath(gamesPath)
     },
+    {
+      label: 'Controlla aggiornamenti',
+      enabled: app.isPackaged,
+      click: () => autoUpdater.checkForUpdates().catch(() => {})
+    },
     { type: 'separator' },
     {
       label: 'Esci',
@@ -227,6 +233,37 @@ function createDetector() {
     win.webContents.send('game:detected', lastDetected);
   });
   detector.start();
+}
+
+// ---- Aggiornamenti automatici ---------------------------------------------
+
+function sendToWin(channel, payload) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+}
+
+function setupAutoUpdater() {
+  // L'auto-update funziona solo sull'app installata (non con `npm start`).
+  if (!app.isPackaged) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('update-available', (info) =>
+    sendToWin('update:available', info.version)
+  );
+  autoUpdater.on('download-progress', (p) =>
+    sendToWin('update:progress', Math.round(p.percent))
+  );
+  autoUpdater.on('update-downloaded', (info) =>
+    sendToWin('update:downloaded', info.version)
+  );
+  autoUpdater.on('error', (err) =>
+    sendToWin('update:error', String(err && err.message ? err.message : err))
+  );
+
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  setTimeout(check, 5000); // primo controllo all'avvio
+  setInterval(check, 30 * 60 * 1000); // poi ogni 30 minuti
 }
 
 // ---- Scorciatoie globali --------------------------------------------------
@@ -296,6 +333,15 @@ function registerIpc() {
     if (!win) return;
     win.setSize(Math.max(320, Math.round(width)), Math.max(360, Math.round(height)));
   });
+
+  // Aggiornamenti.
+  ipcMain.on('update:install', () => {
+    app.isQuitting = true;
+    autoUpdater.quitAndInstall();
+  });
+  ipcMain.on('update:check', () => {
+    if (app.isPackaged) autoUpdater.checkForUpdates().catch(() => {});
+  });
 }
 
 // ---- Avvio ----------------------------------------------------------------
@@ -318,6 +364,7 @@ if (!gotLock) {
     createDetector();
     registerShortcuts();
     registerIpc();
+    setupAutoUpdater();
   });
 }
 

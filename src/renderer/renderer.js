@@ -199,4 +199,31 @@ window.addEventListener('mouseup', () => {
   view.style.pointerEvents = '';
 });
 
+// ---- Notifica aggiornamenti ------------------------------------------------
+
+const toast = document.getElementById('update-toast');
+const toastText = document.getElementById('update-text');
+const installBtn = document.getElementById('update-install');
+
+function showToast(text, { showInstall = false } = {}) {
+  toastText.textContent = text;
+  installBtn.classList.toggle('hidden', !showInstall);
+  toast.classList.remove('hidden');
+}
+
+window.overlay.onUpdateAvailable((version) =>
+  showToast(`Nuova versione ${version} disponibile — scaricamento in corso…`)
+);
+window.overlay.onUpdateProgress((percent) => {
+  if (!installBtn.classList.contains('hidden')) return; // gia' scaricato
+  showToast(`Scaricamento aggiornamento… ${percent}%`);
+});
+window.overlay.onUpdateDownloaded((version) =>
+  showToast(`Versione ${version} pronta all'installazione.`, { showInstall: true })
+);
+
+installBtn.onclick = () => window.overlay.installUpdate();
+document.getElementById('update-dismiss').onclick = () =>
+  toast.classList.add('hidden');
+
 init();

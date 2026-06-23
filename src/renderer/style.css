@@ -195,3 +195,77 @@ body {
 .resize-grip:hover {
   opacity: 1;
 }
+
+/* ---- Notifica aggiornamenti ---- */
+.update-toast {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #20203a;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  font-size: 12px;
+  z-index: 10;
+  animation: toast-in 0.25s ease;
+}
+
+.update-toast.hidden {
+  display: none;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+.update-text {
+  flex: 1 1 auto;
+  line-height: 1.3;
+}
+
+.update-btn {
+  -webkit-app-region: no-drag;
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.update-btn:hover {
+  filter: brightness(1.1);
+}
+
+.update-btn.hidden {
+  display: none;
+}
+
+.update-x {
+  -webkit-app-region: no-drag;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.update-x:hover {
+  background: var(--bar-hover);
+  color: var(--text);
+}

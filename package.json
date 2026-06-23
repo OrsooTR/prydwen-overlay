@@ -5,10 +5,15 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder"
+    "build": "electron-builder --win",
+    "publish": "electron-builder --win --publish always",
+    "gen-icon": "node scripts/gen-icon.js"
   },
-  "author": "",
+  "author": "OrsooTR",
   "license": "MIT",
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
   "devDependencies": {
     "electron": "^33.2.1",
     "electron-builder": "^25.1.8"
@@ -16,12 +21,27 @@
   "build": {
     "appId": "gg.prydwen.overlay",
     "productName": "Prydwen Overlay",
-    "files": [
-      "src/**/*",
-      "package.json"
-    ],
     "win": {
-      "target": "nsis"
-    }
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Prydwen Overlay"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "OrsooTR",
+        "repo": "prydwen-overlay",
+        "releaseType": "release"
+      }
+    ]
   }
 }

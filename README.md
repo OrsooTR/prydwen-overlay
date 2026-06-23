@@ -73,6 +73,17 @@ di click, con una scorciatoia per mostrarlo o nasconderlo all'istante.
 
 ## 📦 Installazione
 
+### Per giocatori (consigliato)
+
+Scarica l'installer dall'ultima release e avvialo:
+
+➡️ **[Download — ultima versione](https://github.com/OrsooTR/prydwen-overlay/releases/latest)**
+
+(`Prydwen Overlay Setup x.y.z.exe`). L'app crea i collegamenti su Desktop e nel menu
+Start. Da quel momento si **aggiorna da sola** (vedi sotto), senza reinstallare nulla.
+
+### Da sorgente (sviluppo)
+
 Requisiti: **Node.js 18+** e Windows 10/11.
 
 ```bash
@@ -83,6 +94,20 @@ npm start
 ```
 
 In alternativa, doppio click su **`Avvia Prydwen Overlay.bat`** per avviarlo senza terminale.
+
+## 🔄 Aggiornamenti automatici
+
+L'app installata controlla periodicamente le release su GitHub (all'avvio e ogni 30
+minuti). Quando esce una nuova versione:
+
+1. la **scarica in background** e mostra una piccola notifica con la percentuale;
+2. a download completato compare **«Riavvia & installa»**;
+3. al click l'app si riavvia già aggiornata — **nessuna reinstallazione manuale**.
+
+Puoi forzare un controllo dal menu della tray → *Controlla aggiornamenti*.
+
+> Funziona solo sulla versione **installata** (non con `npm start`). Le release sono
+> pubblicate automaticamente da una GitHub Action a ogni tag di versione.
 
 ## 🕹️ Utilizzo
 
@@ -116,13 +141,25 @@ Al primo avvio vengono creati in `%APPDATA%\prydwen-overlay\`:
 > Menu della tray → **Modifica configurazione giochi…** apre direttamente il file.
 > Modifica `slug` se una pagina non è quella giusta, o `process` per migliorare il rilevamento.
 
-## 🏗️ Build (eseguibile Windows)
+## 🏗️ Build & rilascio
+
+Build locale dell'installer (in `dist/`):
 
 ```bash
-npm run dist
+npm run gen-icon   # genera build/icon.png
+npm run build      # installer NSIS in dist/
 ```
 
-Genera un installer **NSIS** in `dist/` tramite `electron-builder`.
+**Pubblicare una nuova versione** (con aggiornamento automatico per tutti):
+
+```bash
+npm version patch                 # 1.0.0 -> 1.0.1 (commit + tag)
+git push --follow-tags            # pusha commit e tag
+```
+
+Il push del tag `v*` attiva la GitHub Action [`release.yml`](.github/workflows/release.yml)
+che costruisce l'installer e lo pubblica nella release insieme a `latest.yml`. Le app
+installate rilevano la nuova versione e si aggiornano da sole.
 
 ## 📁 Struttura del progetto
 

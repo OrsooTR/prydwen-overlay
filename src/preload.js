@@ -22,5 +22,17 @@ contextBridge.exposeInMainWorld('overlay', {
   onAlwaysOnTop: (cb) =>
     ipcRenderer.on('state:always-on-top', (_e, v) => cb(v)),
   onAutoDetect: (cb) =>
-    ipcRenderer.on('state:auto-detect', (_e, v) => cb(v))
+    ipcRenderer.on('state:auto-detect', (_e, v) => cb(v)),
+
+  // Aggiornamenti automatici.
+  installUpdate: () => ipcRenderer.send('update:install'),
+  checkUpdate: () => ipcRenderer.send('update:check'),
+  onUpdateAvailable: (cb) =>
+    ipcRenderer.on('update:available', (_e, v) => cb(v)),
+  onUpdateProgress: (cb) =>
+    ipcRenderer.on('update:progress', (_e, v) => cb(v)),
+  onUpdateDownloaded: (cb) =>
+    ipcRenderer.on('update:downloaded', (_e, v) => cb(v)),
+  onUpdateError: (cb) =>
+    ipcRenderer.on('update:error', (_e, v) => cb(v))
 });

@@ -1,0 +1,35 @@
+name: Release
+
+# Si attiva quando pushiamo un tag di versione (es. v1.0.1).
+# Costruisce l'installer Windows e lo pubblica nella release GitHub
+# insieme a latest.yml, che l'app usa per gli aggiornamenti automatici.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate icon
+        run: npm run gen-icon
+
+      - name: Build & publish
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
