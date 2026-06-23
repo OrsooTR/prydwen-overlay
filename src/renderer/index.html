@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+    <title>Prydwen Overlay</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="shell">
+      <!-- Barra superiore (trascinabile) -->
+      <header id="titlebar">
+        <div id="drag" class="drag">
+          <span id="dot" class="dot"></span>
+          <span id="game-name">Prydwen</span>
+        </div>
+
+        <div class="actions">
+          <button id="btn-back" class="icon" title="Indietro">‹</button>
+          <button id="btn-forward" class="icon" title="Avanti">›</button>
+          <button id="btn-reload" class="icon" title="Ricarica">⟳</button>
+          <button id="btn-home" class="icon" title="Home Prydwen">⌂</button>
+
+          <select id="game-select" class="select" title="Seleziona gioco"></select>
+
+          <button id="btn-auto" class="icon toggle" title="Rilevamento automatico">A</button>
+          <button id="btn-pin" class="icon toggle" title="Sempre in primo piano">📌</button>
+          <button id="btn-ghost" class="icon toggle" title="Click-through (Ctrl+Shift+O)">👻</button>
+
+          <input id="opacity" class="opacity" type="range" min="0.25" max="1" step="0.05" value="1" title="Opacità" />
+
+          <button id="btn-hide" class="icon" title="Nascondi (Ctrl+Shift+P)">—</button>
+          <button id="btn-close" class="icon danger" title="Esci">✕</button>
+        </div>
+      </header>
+
+      <!-- Indicatore di caricamento -->
+      <div id="loading" class="loading hidden"><div class="spinner"></div></div>
+
+      <!-- Contenuto Prydwen -->
+      <webview
+        id="view"
+        src="https://www.prydwen.gg/"
+        partition="persist:prydwen"
+        allowpopups
+      ></webview>
+
+      <!-- Maniglia di ridimensionamento -->
+      <div id="resize" class="resize-grip" title="Ridimensiona"></div>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

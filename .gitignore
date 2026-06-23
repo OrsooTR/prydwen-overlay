@@ -1,0 +1,19 @@
+# Dipendenze
+node_modules/
+
+# Build output
+dist/
+out/
+build/
+
+# Log
+*.log
+npm-debug.log*
+
+# Cache / config locale generati a runtime
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
