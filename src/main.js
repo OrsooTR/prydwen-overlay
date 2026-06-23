@@ -37,6 +37,7 @@ let win = null;
 let tray = null;
 let detector = null;
 let clickThrough = false;
+let lastDetected = null;
 
 function readJsonSafe(file, fallback) {
   try {
@@ -221,8 +222,9 @@ function createDetector() {
   detector = new GameDetector(games, 4000);
   detector.setEnabled(config.autoDetect);
   detector.on('change', (game) => {
+    lastDetected = game || null;
     if (!win) return;
-    win.webContents.send('game:detected', game || null);
+    win.webContents.send('game:detected', lastDetected);
   });
   detector.start();
 }
@@ -247,6 +249,7 @@ function registerIpc() {
   ipcMain.handle('app:get-init', () => ({
     games,
     baseUrl: BASE_URL,
+    detected: lastDetected,
     settings: {
       opacity: config.opacity,
       alwaysOnTop: config.alwaysOnTop,

@@ -15,12 +15,30 @@ function gameUrl(game) {
   return `${baseUrl}/${game.slug}/`;
 }
 
-function navigateTo(url) {
+// La <webview> accetta loadURL() solo dopo l'evento "dom-ready": se la chiamiamo
+// prima (es. gioco gia' aperto all'avvio mentre la home sta ancora caricando)
+// lancia un errore. Quindi riproviamo finche' non e' pronta, con fallback su src.
+function navigateTo(url, attempt = 0) {
   try {
-    view.loadURL(url);
+    const result = view.loadURL(url);
+    if (result && typeof result.catch === 'function') {
+      result.catch(() => scheduleRetry(url, attempt));
+    }
   } catch {
-    view.src = url;
+    scheduleRetry(url, attempt);
   }
+}
+
+function scheduleRetry(url, attempt) {
+  if (attempt >= 20) {
+    try {
+      view.setAttribute('src', url);
+    } catch {
+      /* niente da fare */
+    }
+    return;
+  }
+  setTimeout(() => navigateTo(url, attempt + 1), 150);
 }
 
 function setActiveGame(game, { navigate = true } = {}) {
@@ -70,9 +88,20 @@ async function init() {
     }
   });
 
+  // Applica il gioco gia' rilevato al momento dell'avvio (evita la race in cui
+  // il detector emette prima che il renderer sia in ascolto).
+  if (autoDetect && data.detected) {
+    setActiveGame(data.detected);
+  }
+
   // Rilevamento automatico dal main process.
   window.overlay.onGameDetected((game) => {
-    if (!autoDetect || !game) return;
+    if (!autoDetect) return;
+    if (!game) {
+      // Gioco chiuso: torna allo stato neutro senza cambiare pagina.
+      setActiveGame(null, { navigate: false });
+      return;
+    }
     if (game.id === currentGameId) return;
     setActiveGame(game);
   });
